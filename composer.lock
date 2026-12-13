@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "806c44b9e2e923586dbd5d587062ed64",
+    "content-hash": "79a1b6f678b312c14969c9a87d6c9205",
     "packages": [
         {
             "name": "articulate-orm/core",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/articulate-orm/core.git",
-                "reference": "d0dd8df4037e47554d5d4a5c3aba0752b356ab3e"
+                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/articulate-orm/core/zipball/d0dd8df4037e47554d5d4a5c3aba0752b356ab3e",
-                "reference": "d0dd8df4037e47554d5d4a5c3aba0752b356ab3e",
+                "url": "https://api.github.com/repos/articulate-orm/core/zipball/65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
+                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
                 "shasum": ""
             },
             "require": {
@@ -32,10 +32,12 @@
                 "deptrac/deptrac": "^4.6",
                 "friendsofphp/php-cs-fixer": "^3.62",
                 "infection/infection": "dev-master",
-                "phpmd/phpmd": "^2.15",
+                "phpbench/phpbench": "^1.7",
+                "phpmd/phpmd": "^2.15 || ^3.0",
                 "phpstan/phpstan": "^2.0",
                 "phpunit/phpunit": "^13.0",
                 "squizlabs/php_codesniffer": "^4.0",
+                "symfony/cache": "^8.0",
                 "vlucas/phpdotenv": "^5.6"
             },
             "type": "library",
@@ -66,26 +68,27 @@
             ],
             "support": {
                 "issues": "https://github.com/articulate-orm/core/issues",
-                "source": "https://github.com/articulate-orm/core/tree/2.0.0"
+                "source": "https://github.com/articulate-orm/core/tree/2.1.0"
             },
-            "time": "2026-09-14T12:58:03+00:00"
+            "time": "2026-12-05T22:15:07+00:00",
+            "published-time": "2026-12-13T10:23:31+00:00"
         },
         {
             "name": "articulate-orm/symfony",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/articulate-orm/symfony.git",
-                "reference": "c00cab8b81c6f84e8a7788bf5c7f13e1581bf33d"
+                "reference": "dc15758259f9d752e7dda1f2655591ad7e9d2194"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/articulate-orm/symfony/zipball/c00cab8b81c6f84e8a7788bf5c7f13e1581bf33d",
-                "reference": "c00cab8b81c6f84e8a7788bf5c7f13e1581bf33d",
+                "url": "https://api.github.com/repos/articulate-orm/symfony/zipball/dc15758259f9d752e7dda1f2655591ad7e9d2194",
+                "reference": "dc15758259f9d752e7dda1f2655591ad7e9d2194",
                 "shasum": ""
             },
             "require": {
-                "articulate-orm/core": "^2.0.0",
+                "articulate-orm/core": "^2.1.0",
                 "php": ">=8.4",
                 "psr/container": "^2.0",
                 "symfony/config": "^8.0",
@@ -117,9 +120,10 @@
             "description": "Symfony bundle integration for the Articulate context-bounded ORM",
             "support": {
                 "issues": "https://github.com/articulate-orm/symfony/issues",
-                "source": "https://github.com/articulate-orm/symfony/tree/2.0.0"
+                "source": "https://github.com/articulate-orm/symfony/tree/2.1.0"
             },
-            "time": "2026-09-14T13:41:37+00:00"
+            "time": "2026-12-13T10:33:28+00:00",
+            "published-time": "2026-12-13T10:35:56+00:00"
         },
         {
             "name": "psr/cache",
@@ -5394,5 +5398,5 @@
         "ext-pdo": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
