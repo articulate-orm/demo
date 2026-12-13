@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a63a3879f7389b3a9536ea47d8d78f5d",
+    "content-hash": "e563969c216387c0537341066a492afc",
     "packages": [
         {
             "name": "articulate-orm/core",
-            "version": "dev-feature/collection-cache-table-generation",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/articulate-orm/core.git",
-                "reference": "1c69fb479f54d5030535d1f34a2b63edbddd7e92"
+                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/articulate-orm/core/zipball/1c69fb479f54d5030535d1f34a2b63edbddd7e92",
-                "reference": "1c69fb479f54d5030535d1f34a2b63edbddd7e92",
+                "url": "https://api.github.com/repos/articulate-orm/core/zipball/65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
+                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
                 "shasum": ""
             },
             "require": {
@@ -68,10 +68,10 @@
             ],
             "support": {
                 "issues": "https://github.com/articulate-orm/core/issues",
-                "source": "https://github.com/articulate-orm/core/tree/feature/collection-cache-table-generation"
+                "source": "https://github.com/articulate-orm/core/tree/2.1.0"
             },
-            "time": "2026-11-17T14:02:05+00:00",
-            "published-time": "2026-11-17T14:02:11+00:00"
+            "time": "2026-12-05T22:15:07+00:00",
+            "published-time": "2026-12-13T10:23:31+00:00"
         },
         {
             "name": "articulate-orm/symfony",
@@ -122,7 +122,8 @@
                 "issues": "https://github.com/articulate-orm/symfony/issues",
                 "source": "https://github.com/articulate-orm/symfony/tree/2.0.0"
             },
-            "time": "2026-09-14T13:41:37+00:00"
+            "time": "2026-09-14T13:41:37+00:00",
+            "published-time": "2026-09-14T13:43:36+00:00"
         },
         {
             "name": "psr/cache",
@@ -5385,18 +5386,9 @@
             "time": "2025-12-08T11:19:18+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "articulate-orm/core",
-            "version": "dev-feature/collection-cache-table-generation",
-            "alias": "2.0.99",
-            "alias_normalized": "2.0.99.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "articulate-orm/core": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
