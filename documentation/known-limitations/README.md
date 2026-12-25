@@ -19,7 +19,7 @@ This page tracks current demo workarounds and library behavior that should be re
 ## Migrations
 
 - The demo includes checked-in migrations, so a clean checkout can run `articulate:migrate` without first running `articulate:diff`.
-- `articulate:diff` is useful when changing entity metadata, but it may expose current schema-comparison gaps around polymorphic pivot columns.
+- `articulate:diff` is useful when changing entity metadata.
 - The Tagging pivot stores `taggable_id` as `VARCHAR(36)` because it must hold both integer customer ids and UUID order ids.
 
 ## Hydration
@@ -28,7 +28,7 @@ This page tracks current demo workarounds and library behavior that should be re
 
 ## Caching
 
-- Second-level cache serves `find()` by class and primary key. It does not serve `findBy()`, query-builder `getResult()`, or chunked/list reads.
+- Second-level cache serves `find()` by class and primary key. It does not serve `findBy()` or chunked reads, and query-builder `getResult()` uses it only with `cacheable()`.
 - Writes evict sibling classes that share the same table and primary key, but the in-memory identity map does not synchronize different projection objects already loaded in the same manager.
 - Result cache can return stale aggregate data inside its TTL.
 

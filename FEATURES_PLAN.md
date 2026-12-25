@@ -8,7 +8,7 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 ## Feature: Catalog — DONE
 
-**Status:** Implemented in `src/Features/Catalog/`; schema is managed by migration `Migration20260616000100Catalog`.
+**Status:** Implemented in `src/Features/Catalog/`; schema is managed by migration `Migration20260703000100Catalog`.
 
 **Domain:** Products, categories, and inventory.
 
@@ -36,7 +36,7 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 ## Feature: CustomerAccounts
 
-**Status:** Implemented in `src/Features/CustomerAccounts/`; schema is managed by migration `Migration20260616000200CustomerAccounts`.
+**Status:** Implemented in `src/Features/CustomerAccounts/`; schema is managed by migration `Migration20260703000200CustomerAccounts`.
 
 **Implementation notes:** Current Articulate soft-delete scheduling writes a `DateTimeImmutable` before the demo entity's string converter path runs, so the soft-delete command demonstrates logical deletion via a managed `deleted_at` update. Lazy relation proxies also cannot be flushed safely in this release, so the address relation demo uses explicit/eager relation loading. Snake_case entity fields intentionally keep explicit `#[Property(name: ...)]` mappings until the hydrator fallback fix is available in this demo dependency.
 
@@ -112,19 +112,19 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 ## Feature: Orders
 
-**Status:** Implemented in `src/Features/Orders/`; schema is managed by migration `Migration20260616000300Orders`.
+**Status:** Implemented in `src/Features/Orders/`; schema is managed by migration `Migration20260703000300Orders`.
 
-**Implementation notes:** Current Articulate UUID generation happens in `QueryExecutor::executeInsert()`, so the demo schedules the order insert while the primary key is still null, then assigns a UUID before `flush()` to keep the insert scheduled and still show a pre-flush UUID. `where('shipped_at', null)` currently compiles as `= ?` with a null parameter, so `app:orders:query` prints that SQL and uses `whereNull()` for the working null comparison. The deadlock command demonstrates transaction-required locking, rollback, and deterministic lock ordering without creating a real concurrent database deadlock.
+**Implementation notes:** The UUID is generated during `flush()`, so `$order->id` is available after the insert. `where('shipped_at', null)` compiles to `IS NULL`, the same as `whereNull()`. The deadlock command demonstrates transaction-required locking, rollback, and deterministic lock ordering without creating a real concurrent database deadlock.
 
 **Domain:** Order placement and inventory locking.
 
 **Entities:**
-- `Order` — `#[PrimaryKey]` with UUID generator (ID available before flush, unlike AutoIncrement); `ManyToOne` to customer via `customer_id`; `OneToMany` to `OrderItem`; `#[PrePersist]` for `placedAt`
+- `Order` — `#[PrimaryKey]` with UUID generator (ID assigned during `flush()`); `ManyToOne` to customer via `customer_id`; `OneToMany` to `OrderItem`; `#[PrePersist]` for `placedAt`
 - `OrderItem` — `ManyToOne` to `Order`; stores `product_id`, `quantity`, `unitPrice`
 - `StockLock` — **second class mapping `product_stock` table** (same table as Catalog's `InventorySlot`); declares only `product_id` + `stock` — used exclusively for locking and decrement during order placement
 
 **Commands:**
-- `app:orders:place` — place an order inside `transactional()`; lock `StockLock` row with `SELECT ... FOR UPDATE`, decrement stock, persist order; show UUID available on `$order->id` before flush
+- `app:orders:place` — place an order inside `transactional()`; lock `StockLock` row with `SELECT ... FOR UPDATE`, decrement stock, persist order; show the UUID on `$order->id` after flush
 - `app:orders:query` — complex queries: `INNER JOIN` orders+items, aggregate `SUM(quantity * unit_price)` per order, `whereExists` (customers with at least one open order), reusable `OpenOrdersCriteria`; also covers query builder edge cases below
 - `app:orders:deadlock` — show the two opposite lock orders that would deadlock under concurrency; demonstrate transaction-required locks, manual transaction commit, rollback after failure, and the fix: acquire locks in deterministic product_id order or retry the transaction
 
@@ -135,10 +135,10 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 - `OneToMany` + `ManyToOne`
 - Complex query builder: `join`, `leftJoin`, `sum`/`count` aggregates, `whereExists` with subquery, `CriteriaInterface`
 - Manual batch loading — load orders, then contrast per-order `loadRelation()` calls with one `OrderItem` batch query
-- UUID generator — ID set before flush via the schedule-then-assign workaround; contrast with AutoIncrement where `$entity->id` is null until after flush
+- UUID generator — ID generated during `flush()`
 - **Query builder edge cases** (covered in `app:orders:query`):
   - `whereIn('id', [])` — empty array; show generated SQL and result (empty collection, no error)
-  - `where('shipped_at', null)` — current release generates `= ?` with a null parameter; contrast with working explicit `whereNull()`
+  - `where('shipped_at', null)` — compiles to `IS NULL`, same as `whereNull()`
   - `whereRaw` — correct parameterized form (`whereRaw('total > ?', [100])`) vs concatenated string (injection risk)
 
 **Edge cases:**
@@ -152,9 +152,9 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 ## Feature: Tagging
 
-**Status:** Implemented in `src/Features/Tagging/`; schema is managed by migration `Migration20260616000400Tagging`.
+**Status:** Implemented in `src/Features/Tagging/`; schema is managed by migration `Migration20260703000400Tagging`.
 
-**Implementation notes:** Current Articulate metadata supports `MorphToMany` / `MorphedByMany`, but `EntityManager::loadRelation()` returns `null` for those relation objects in this dependency, so the runnable command keeps the attributes and queries the `taggables` pivot directly. The demo sets `targetIdColumn: 'tag_id'` explicitly because the default would be `tags_id`. The migration stores `taggable_id` as `VARCHAR(36)` because the same polymorphic column must hold order UUIDs and customer integer ids; current schema comparison hardcodes this column as `int`, so recheck after ORM fixes.
+**Implementation notes:** `EntityManager::loadRelation()` loads `MorphToMany` relations; the runnable command also queries the `taggables` pivot directly to show the stored aliases. The demo sets `targetIdColumn: 'tag_id'` explicitly because the default would be `tags_id`. The migration stores `taggable_id` as `VARCHAR(36)` because the same polymorphic column must hold order UUIDs and customer integer ids.
 
 **Domain:** Labels that can be attached to any taggable entity — Orders and Customers in this demo.
 
@@ -165,7 +165,7 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 - Pivot table `taggables` is schema-only; no entity maps it directly
 
 **Commands:**
-- `app:tagging:demo` — create tags, attach to orders and customers via pivot, load tags from each side, load all orders for a given tag via inverse relation, show current ORM `loadRelation()` gap
+- `app:tagging:demo` — create tags, attach to orders and customers via pivot, load tags from each side, load all orders for a given tag via inverse relation, show the native `loadRelation()` result
 
 **Library features demonstrated:**
 - `#[MorphToMany]` — owner side (TaggableOrder/TaggableCustomer → Tag)
@@ -184,10 +184,9 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 **Status:** Implemented in `src/Features/Analytics/`; includes an additive migration that extends existing `orders`, `order_items`, and `products` tables with Analytics-owned reporting columns.
 
-**Implementation notes:** `OrderItemSnapshot` includes the physical `id` primary key even though reports group by physical `order_id`/`product_id` columns; projection entities still need primary-key metadata for clean hydration, identity map registration, `find()`, and L2 cache behavior. It intentionally does not map `order_id` as a scalar property because `OrderItem::$order` owns that FK column in the write model. `app:analytics:report` creates local instrumented `EntityManager` instances so it can demonstrate result-cache hits and L2 cache scope without changing the app-wide `Connection` service. `app:analytics:batch` uses a limit/offset fallback because the installed Articulate dependency documents and examples `QueryBuilder::chunk()`, but this version does not expose that method.
+**Implementation notes:** `OrderItemSnapshot` includes the physical `id` primary key even though reports group by physical `order_id`/`product_id` columns; projection entities still need primary-key metadata for clean hydration, identity map registration, `find()`, and L2 cache behavior. It intentionally does not map `order_id` as a scalar property because `OrderItem::$order` owns that FK column in the write model. `app:analytics:report` creates local instrumented `EntityManager` instances so it can demonstrate result-cache hits and L2 cache scope without changing the app-wide `Connection` service. `app:analytics:batch` uses `QueryBuilder::chunk()`.
 
 **Pending library recheck / fixes:**
-- `QueryBuilder::chunk()` is documented by the library, but is missing from the installed library class; `app:analytics:batch` uses a limit/offset fallback.
 - Normal aggregate/specific-column `QueryBuilder` selects force raw array hydration before custom hydrators can run, so `ScalarHydrator` and `PartialHydrator` are only demonstrable through raw SQL workarounds.
 - `ScalarHydrator` returns scalar values, but `QueryResultExecutor` still calls `UnitOfWork::registerManaged()` when a UnitOfWork is attached, causing a type error (`int given`) instead of returning scalar rows cleanly.
 - `PartialHydrator::hydrate()` delegates to `ObjectHydrator::hydrate($class, [])`, which registers a transient empty-id entity before partial fields are applied; this should be rechecked before recommending it for production partial reads.
@@ -216,7 +215,7 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 **Edge cases:**
 - `chunk()` without `$em->clear()` — identity map grows unbounded; measure and compare
 - Stale result cache — update a record, re-query within TTL, observe stale result
-- **L2 cache scope is `find()` by PK only** — `findBy()`, `getResult()`, `chunk()` always hit DB regardless of L2 cache state; warm L2 cache does not help list queries
+- **L2 cache scope** — list queries (`findBy()`, `getResult()`, `chunk()`) hit the DB unless they opt in with `cacheable()`
 
 ---
 
@@ -249,7 +248,7 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 ## Feature: OptimisticLocking
 
-**Status:** Built against `articulate-orm/core` `1.2.1` + `articulate-orm/symfony` `1.2.0` (the demo's `composer.json` was bumped from the abandoned `denisyu-1/*` packages to `articulate-orm/*` `^1.2.0`). Runnable via `app:billing:optimistic-lock`.
+**Status:** The demo requires `articulate-orm/core` and `articulate-orm/symfony` `^2.1.0`. Runnable via `app:billing:optimistic-lock`.
 
 **Why a dedicated feature:** Optimistic locking is the clearest expression of Articulate's differentiator. A naive version-per-entity-class lock *breaks* under context-bounded entities: if only one sibling class bumps/checks the version column, another sibling silently overwrites changes undetected. Articulate makes it explicit and per-class, so this feature exists to show the safe cross-class contract — not just a single-class version counter.
 
@@ -277,9 +276,9 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 - `articulate:validate` version-column coverage check (see below)
 
 **`articulate:validate` demonstration (CI-critical):**
-- Run `articulate:validate` with both `Invoice` and `InvoiceTitleEdit` correctly declared → passes.
+- Run `articulate:validate` with both `Invoice` and `InvoiceTitleEdit` correctly declared → no findings for `invoices` (the command still fails on the deliberate `documents` errors).
 - Temporarily add a third class writing a guarded `invoices` column with neither `#[Version]` nor `#[VersionAware]` → `validate` errors: `Class "..." does not account for version column "version" on table "invoices"`. This is the point: there is **no runtime check**, so a class silently drops out of lost-update detection until `validate` catches it — hence run it in CI. (Show the error, then remove the offending class.)
-- Note the info-level report when a table has more than one distinct `#[Version]` column across its classes.
+- Note that overlapping guard sets from distinct `#[Version]` columns (rival counters) are an error; disjoint ones are fine.
 
 **Edge cases:**
 - `OptimisticLockException` does not distinguish a stale version from a deleted row — both are "zero rows matched." Demonstrate by deleting the row out from under a managed object, then flushing an update → same exception.
@@ -309,10 +308,10 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 **Status:** In progress. Keep `README.md` aligned with this plan as the demo grows so readers can find each feature quickly and can distinguish supported mapping patterns from temporary library-fix fixtures.
 
 **Feature guide:** Add a compact README section that points to each feature directory, runnable command, migration/projection source, and the main library behavior demonstrated:
-- Catalog: `src/Features/Catalog/`, `app:catalog:crud`, `app:catalog:query`, `Migration20260616000100Catalog`
-- CustomerAccounts: `src/Features/CustomerAccounts/`, `app:customers:*`, `Migration20260616000200CustomerAccounts`
-- Orders: `src/Features/Orders/`, `app:orders:*`, `Migration20260616000300Orders`
-- Tagging: `src/Features/Tagging/`, `app:tagging:demo`, `Migration20260616000400Tagging`
+- Catalog: `src/Features/Catalog/`, `app:catalog:crud`, `app:catalog:query`, `Migration20260703000100Catalog`
+- CustomerAccounts: `src/Features/CustomerAccounts/`, `app:customers:*`, `Migration20260703000200CustomerAccounts`
+- Orders: `src/Features/Orders/`, `app:orders:*`, `Migration20260703000300Orders`
+- Tagging: `src/Features/Tagging/`, `app:tagging:demo`, `Migration20260703000400Tagging`
 - Analytics: `src/Features/Analytics/`, `app:analytics:*`, read-only projections over existing order/product tables
 - BulkImport: `src/Features/BulkImport/`, `app:import:run`, write-side projections over existing catalog tables
 
@@ -329,8 +328,8 @@ After the optimistic-locking release lands in the demo dependency, re-verify eve
 **Recheck each — keep only if still reproducible against the released version:**
 
 - Mapping — snake_case explicit `#[Property(name:)]` fallback; projection identity-map isolation; projection PK-metadata requirement. (Recheck hydrator/metadata changes.)
-- Relations — lazy-proxy flush safety; `loadRelation()` returning `null` for `MorphToMany`/`MorphedByMany`; relation-owned FK not also mapped as scalar.
-- Query Builder — `where('col', null)` compiling as `= ?`; `QueryBuilder::chunk()` missing from the installed dependency; `whereRaw()` binding guidance.
+- Relations — lazy-proxy flush safety; relation-owned FK not also mapped as scalar.
+- Query Builder — `whereRaw()` binding guidance.
 - Migrations — checked-in migrations; `articulate:diff` polymorphic-pivot gaps; `taggable_id VARCHAR(36)` + technical `id` column on the pivot.
 - Hydration — aggregate/specific-column selects forcing raw-array hydration; `ScalarHydrator` sending scalars to UoW registration (type error); `PartialHydrator` registering an empty-id entity. (Recheck — `QueryExecutor`/hydrator changes are the most likely to have moved.)
 - Caching — L2 `find()`-by-PK-only scope; sibling eviction vs in-memory identity map desync; result-cache staleness in TTL. (Recheck `MergeUpdateConflictResolutionStrategy` change for the sibling-write path.)

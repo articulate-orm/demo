@@ -11,6 +11,7 @@ Short definitions for Articulate and ORM terms used throughout this repository.
 | Entity | A plain PHP object mapped to a database table. | [Entity Mapping](documentation/entity-mapping/README.md) |
 | EntityManager | The primary service used to persist, find, query, flush, and remove entities. | [Getting Started](documentation/getting-started/README.md) |
 | Global filter | A query rule applied automatically, such as excluding soft-deleted rows. | [Pagination and Filtering](documentation/pagination-filtering/README.md) |
+| Guard set | The columns a `#[Version]` column protects: those mapped by the class that declares it, except the primary key and the version column. | [Optimistic Locking](documentation/optimistic-locking/README.md) |
 | Hydration | Turning database rows into PHP objects or scalar result structures. | [Performance](documentation/performance/README.md) |
 | Identity map | The in-memory map that ensures repeated loads of the same entity class and primary key return the same PHP object instance. | [Performance](documentation/performance/README.md) |
 | Index | Database metadata declared with `#[Index]` on an entity class to speed up lookups or enforce uniqueness. | [Entity Mapping](documentation/entity-mapping/README.md) |
@@ -21,5 +22,6 @@ Short definitions for Articulate and ORM terms used throughout this repository.
 | Query builder | Fluent API for building database queries from PHP. | [Query Builder](documentation/query-builder/README.md) |
 | Result cache | Cache for query result data from query-builder execution. | [Performance](documentation/performance/README.md) |
 | Second-level cache | Cache for entity row data that can survive `EntityManager::clear()` and serve later `find()` calls. | [Performance](documentation/performance/README.md) |
+| Slice | One entity class's view of a table: the columns that class maps. | [Optimistic Locking](documentation/optimistic-locking/README.md) |
 | Soft delete | Marking a row as deleted, usually with `deleted_at`, while keeping it in the database. | [Pagination and Filtering](documentation/pagination-filtering/README.md) |
 | Unit of Work | The change-tracking mechanism that computes inserts, updates, and deletes to execute on flush. | [Getting Started](documentation/getting-started/README.md) |

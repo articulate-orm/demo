@@ -65,7 +65,7 @@ For large result sets, prefer bounded batches and clear the `EntityManager` betw
 
 ## Common Pitfalls
 
-- Use `whereNull()` for SQL null checks. `where('column', null)` is a current limitation listed in [Known Limitations](../known-limitations/README.md).
+- `where('column', null)` compiles to `IS NULL`; `whereNull()` says the same thing explicitly.
 - Empty `whereIn()` input should be treated intentionally. The Orders demo prints the generated SQL and empty-result behavior.
 - Avoid concatenating user input into `whereRaw()`.
 

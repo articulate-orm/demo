@@ -41,7 +41,7 @@ docker compose exec php bin/console app:import:run --count=40 --batch-size=10
 
 ### ORM Layer (`articulate-orm/core`)
 
-Core services wired in `config/services.yaml`:
+Core services provided by `articulate-orm/symfony`, configured in `config/packages/articulate.yaml`:
 - `Articulate\Connection` — PDO wrapper, configured via `DATABASE_DSN/USER/PASSWORD` env vars
 - `Articulate\Modules\EntityManager\EntityManager` — central ORM entry point; injected into all example commands
 - `Articulate\Modules\Repository\RepositoryFactory` — creates typed repositories per entity
@@ -58,7 +58,7 @@ Entities live under `src/Features/*/Entity/`. Mapping uses PHP 8 attributes:
 - Relations: `#[OneToMany]`, `#[ManyToOne]`, `#[OneToOne]`, `#[ManyToMany]`
 - Relation collections typed as `array|Collection`
 
-Entities are plain PHP classes (no base class). Entity scanning is configured with `articulate_entities_path: 'src'` in `services.yaml`.
+Entities are plain PHP classes (no base class). Entity scanning is configured by the `articulate.paths.entities` list in `config/packages/articulate.yaml`; add new feature directories there.
 
 ### Feature Commands
 

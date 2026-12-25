@@ -19,12 +19,19 @@ Generate and apply schema changes from Articulate entity metadata.
 
 ## Configuration
 
+In `config/packages/articulate.yaml`:
+
 ```yaml
-parameters:
-    articulate_entities_path: 'src'
-    articulate_migrations_path: '%env(resolve:ARTICULATE_MIGRATIONS_PATH)%'
-    articulate_migrations_namespace: 'App\Migrations'
+articulate:
+    paths:
+        entities:
+            - '%kernel.project_dir%/src/Features/Catalog'
+            # one entry per feature directory
+        migrations: '%env(resolve:ARTICULATE_MIGRATIONS_PATH)%'
+        migrations_namespace: 'App\Migrations'
 ```
+
+A feature directory that is not listed is invisible to `articulate:diff` and `articulate:validate`.
 
 The demo keeps driver-specific migrations in `migrations/mysql` and `migrations/pgsql`. Set `ARTICULATE_MIGRATIONS_PATH` to the active folder.
 
@@ -54,7 +61,6 @@ protected function isTransactional(): bool
 - Confirm `ARTICULATE_MIGRATIONS_PATH` points at the driver you are using before running diff or migrate.
 - Do not commit generated diffs without reviewing them against the intended entity change.
 - PostgreSQL concurrent index creation requires a non-transactional migration.
-- Polymorphic pivot schemas currently have comparison caveats; see [Known Limitations](../known-limitations/README.md).
 
 ## Navigation
 
