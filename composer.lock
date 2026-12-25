@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "79a1b6f678b312c14969c9a87d6c9205",
+    "content-hash": "83a9d25ef1a8dece8187f4d1cf28383b",
     "packages": [
         {
             "name": "articulate-orm/core",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/articulate-orm/core.git",
-                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a"
+                "reference": "3c592c7d8c03df9c8b27c2dd783bcfb13a092eb3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/articulate-orm/core/zipball/65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
-                "reference": "65748cf9d11b2dc56706f8505a13fa9ae5f4910a",
+                "url": "https://api.github.com/repos/articulate-orm/core/zipball/3c592c7d8c03df9c8b27c2dd783bcfb13a092eb3",
+                "reference": "3c592c7d8c03df9c8b27c2dd783bcfb13a092eb3",
                 "shasum": ""
             },
             "require": {
@@ -68,10 +68,10 @@
             ],
             "support": {
                 "issues": "https://github.com/articulate-orm/core/issues",
-                "source": "https://github.com/articulate-orm/core/tree/2.1.0"
+                "source": "https://github.com/articulate-orm/core/tree/2.2.0"
             },
-            "time": "2026-12-05T22:15:07+00:00",
-            "published-time": "2026-12-13T10:23:31+00:00"
+            "time": "2026-12-25T10:22:22+00:00",
+            "published-time": "2026-12-25T11:42:23+00:00"
         },
         {
             "name": "articulate-orm/symfony",
