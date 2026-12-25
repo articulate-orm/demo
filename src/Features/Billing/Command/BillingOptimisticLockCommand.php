@@ -18,8 +18,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *   1. insert + happy-path update bumps and checks the #[Version] column,
  *   2. a concurrent writer causes a stale update to throw OptimisticLockException,
  *   3. the failed flush does not poison in-memory state — re-find() and retry succeeds,
- *   4. the #[VersionAware] sibling bumps the shared version without checking it,
- *      keeping a full-model writer's lost-update detection honest.
+ *   4. the #[VersionAware] sibling neither bumps nor checks the shared version,
+ *      so a full-model writer's version check does not see its writes.
  */
 #[AsCommand(name: 'app:billing:optimistic-lock', description: 'Optimistic locking (#[Version] / #[VersionAware]) demo')]
 final class BillingOptimisticLockCommand extends Command
@@ -149,9 +149,9 @@ final class BillingOptimisticLockCommand extends Command
     }
 
     /**
-     * Step 5: edit through the #[VersionAware] sibling. It bumps the shared
-     * `version` column (so a full-model writer's check still fires) even though
-     * the title path never checks the version itself.
+     * Step 5: edit through the #[VersionAware] sibling. The marker is inert: the
+     * UPDATE neither bumps nor checks the shared `version` column, so a
+     * full-model writer's version check does not see this write.
      */
     private function demonstrateVersionAwareSibling(SymfonyStyle $io, int $invoiceId): void
     {
@@ -167,11 +167,11 @@ final class BillingOptimisticLockCommand extends Command
         $this->entityManager->persist($titleEdit);
         $this->entityManager->flush();
 
-        $io->section('4. #[VersionAware] sibling bumps but does not check');
+        $io->section('4. #[VersionAware] sibling neither bumps nor checks');
         $io->definitionList(
             ['shared version before title edit' => (string) $versionBefore],
             ['shared version after title edit' => (string) $this->readVersion($invoiceId)],
-            ['note' => 'the bump keeps a checking sibling\'s lost-update detection honest'],
+            ['note' => 'a stale Invoice will not detect this title write; if it also changes title, it silently overwrites it'],
         );
     }
 

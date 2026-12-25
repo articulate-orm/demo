@@ -14,7 +14,8 @@ use Articulate\Attributes\Version;
  * Carries the canonical #[Version] column: every UPDATE issued through this
  * class bumps `version = version + 1` and guards the write with
  * `WHERE version = ?`, so a concurrent writer that already moved the row on
- * is detected as a lost update (OptimisticLockException).
+ * is detected as a lost update (OptimisticLockException). Only writers that bump
+ * the version are detected, so writes through InvoiceTitleEdit are not.
  */
 #[Entity(tableName: 'invoices')]
 final class Invoice
@@ -32,10 +33,10 @@ final class Invoice
     #[Property(maxLength: 500, nullable: true)]
     public ?string $notes = null;
 
-    #[Property]
+    #[Property(defaultValue: '0')]
     public float $amount = 0.0;
 
-    #[Property(maxLength: 32)]
+    #[Property(maxLength: 32, defaultValue: 'draft')]
     public string $status = 'draft';
 
     #[Property]

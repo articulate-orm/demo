@@ -7,6 +7,7 @@ articulate:
     paths:
         entities: [
           '%kernel.project_dir%/src/Features/Analytics',
+          '%kernel.project_dir%/src/Features/Billing',
           '%kernel.project_dir%/src/Features/BulkImport',
           '%kernel.project_dir%/src/Features/Catalog',
           '%kernel.project_dir%/src/Features/CollectionCache',

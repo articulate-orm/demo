@@ -253,13 +253,13 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
 
 **Why a dedicated feature:** Optimistic locking is the clearest expression of Articulate's differentiator. A naive version-per-entity-class lock *breaks* under context-bounded entities: if only one sibling class bumps/checks the version column, another sibling silently overwrites changes undetected. Articulate makes it explicit and per-class, so this feature exists to show the safe cross-class contract — not just a single-class version counter.
 
-**Domain:** Billing — an invoice row written through two bounded-context classes: a full checking class and a narrow bump-only edit path.
+**Domain:** Billing — an invoice row written through two bounded-context classes: a full checking class and a narrow unchecked edit path.
 
 **Schema:** migration `Migration20260908000600OptimisticLocking` (checked in under both `migrations/mysql/2026/09/` and `migrations/pgsql/2026/09/`) adds an `invoices` table with an `int version NOT NULL DEFAULT 0` column (library auto-generates `DEFAULT 0` for a `#[Version]` column via `articulate:diff`; the checked-in migration mirrors that).
 
 **Entities:**
 - `Invoice` — `#[Entity(tableName: 'invoices')]`; full write model. Carries `#[Property] #[Version] public int $version = 0;` — the canonical version column, hydrated as a normal int, bumped (`version = version + 1`) **and** checked (`WHERE version = ?`) on every UPDATE through this class.
-- `InvoiceTitleEdit` — **second class mapping `invoices`**; narrow title/notes-only edit path. Class-level `#[VersionAware(['version'])]` — bumps the shared `version` column on UPDATE but never checks it, because a lightweight title edit shouldn't take on lost-update detection it can't reason about.
+- `InvoiceTitleEdit` — **second class mapping `invoices`**; narrow title/notes-only edit path. Class-level `#[VersionAware(['version'])]` — inert marker: no SET, no WHERE, no version bump. It only tells `articulate:validate` that this class knowingly writes columns `Invoice` guards, so its writes are not seen by `Invoice`'s version check.
 
 **Commands:**
 - `app:billing:optimistic-lock` — the happy path and the conflict:
@@ -267,24 +267,24 @@ Each feature lives in `src/Features/<Name>/` and owns its entities, commands, an
   2. Update a field, flush; show the UPDATE carried `WHERE version = 0`, the row is now `version = 1`, and the in-memory property reflects the bump.
   3. Simulate a concurrent writer: load the invoice in a second `EntityManager`, mutate + flush (row goes to `version = 2`). Back in the first context, mutate the stale `version = 1` object and flush → catch `OptimisticLockException` (`WHERE version = 1 matched 0 rows`).
   4. **Recover:** show the failed flush did NOT poison state — the transaction rolled back and the in-memory `version` is back at its pre-flush value; re-`find()` the invoice and flush again successfully. No "EM is closed" state to reset.
-  5. Show the `#[VersionAware]` sibling: edit the title through `InvoiceTitleEdit`, flush; the shared `version` still bumps (so a concurrent full-model writer's check will fire) even though the title path never checked it itself.
+  5. Show the `#[VersionAware]` sibling: edit the title through `InvoiceTitleEdit`, flush; the shared `version` stays unchanged, so a concurrent full-model writer's check will not fire for this write, and that writer silently overwrites the title if it also changes it.
 
 **Library features demonstrated:**
 - `#[Version]` — checked-and-bumped canonical version column
-- `#[VersionAware([...])]` — bump-only sibling on a versioned table (the bounded-context safety contract)
+- `#[VersionAware([...])]` — inert acknowledgement for a sibling that writes guarded columns without checking them
 - `OptimisticLockException` — stale-version conflict as zero-rows-matched
 - Conflict recovery without a poisoned unit of work / retry after re-`find()`
 - `articulate:validate` version-column coverage check (see below)
 
 **`articulate:validate` demonstration (CI-critical):**
 - Run `articulate:validate` with both `Invoice` and `InvoiceTitleEdit` correctly declared → passes.
-- Temporarily add a third class mapping `invoices` with neither `#[Version]` nor `#[VersionAware]` → `validate` errors: `Class "..." does not account for version column "version" on table "invoices"`. This is the point: there is **no runtime check**, so a class silently drops out of lost-update detection until `validate` catches it — hence run it in CI. (Show the error, then remove the offending class.)
+- Temporarily add a third class writing a guarded `invoices` column with neither `#[Version]` nor `#[VersionAware]` → `validate` errors: `Class "..." does not account for version column "version" on table "invoices"`. This is the point: there is **no runtime check**, so a class silently drops out of lost-update detection until `validate` catches it — hence run it in CI. (Show the error, then remove the offending class.)
 - Note the info-level report when a table has more than one distinct `#[Version]` column across its classes.
 
 **Edge cases:**
 - `OptimisticLockException` does not distinguish a stale version from a deleted row — both are "zero rows matched." Demonstrate by deleting the row out from under a managed object, then flushing an update → same exception.
-- `#[Version]` property must be typed `int`; declaring a column as both a class's own `#[Version]` and its own `#[VersionAware]` throws at metadata-build time — show the build-time failure.
-- **Do NOT** write the same row through two different `#[Version]`-checking classes in one flush — the first UPDATE bumps the shared column and the second conflicts with itself; call this out as an anti-pattern (contrast with the safe `#[VersionAware]` sibling).
+- `#[Version]` property must be typed `int`; declaring a column as both a class's own `#[Version]` and its own `#[VersionAware]` is merely redundant.
+- **Do NOT** write the same row through two different `#[Version]`-checking classes in one flush — the first UPDATE bumps the shared column and the second conflicts with itself; call this out as an anti-pattern (a `#[VersionAware]` sibling avoids the self-conflict, but its writes are not seen by the version check).
 
 **Docs:** add `documentation/optimistic-locking/README.md` and wire it into `documentation/README.md` (index) and the `transactions-locking` page navigation — the existing transactions-locking doc covers only *pessimistic* (`FOR UPDATE`) locking, so optimistic locking needs its own page rather than being folded in.
 
