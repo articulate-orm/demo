@@ -126,7 +126,7 @@ There is **no runtime enforcement** that every class mapping a versioned table a
 Class "App\Features\Billing\Entity\InvoiceUntracked" does not account for version column "version" on table "invoices".
 ```
 
-Run `articulate:validate` in CI so a new bounded-context class can't quietly opt out of the version contract. When a table has more than one distinct `#[Version]` column across its classes, `validate` reports it at info level.
+Run `articulate:validate` in CI so a new bounded-context class can't quietly opt out of the version contract. A table may have several `#[Version]` columns if they guard different columns; if their guard sets overlap, `validate` reports rival counters as an error.
 
 ## Common Pitfalls
 

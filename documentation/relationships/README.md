@@ -50,7 +50,7 @@ Source: [Order](../../src/Features/Orders/Entity/Order.php)
 
 - Map a foreign key column either as a relation or as a scalar property on the same entity, not both.
 - Prefer explicit `loadRelation()` in demo code when relation loading behavior is the concept being shown.
-- Polymorphic many-to-many metadata is demonstrated in Tagging, but current relation loading gaps are documented in [Known Limitations](../known-limitations/README.md).
+- Polymorphic many-to-many relations load with `loadRelation()`; see the Tagging demo.
 
 ## Navigation
 

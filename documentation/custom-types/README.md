@@ -17,7 +17,7 @@ Convert between PHP-specific values and database storage values.
 interface TypeConverterInterface
 {
     public function convertToPHP(mixed $value): mixed;
-    public function convertToDB(mixed $value): mixed;
+    public function convertToDatabase(mixed $value): mixed;
 }
 ```
 
@@ -27,13 +27,14 @@ Use a converter when the database representation is not the same shape as the PH
 
 - `BoolTypeConverter`
 - `DateTimeTypeConverter`
+- `EnumTypeConverter`
+- `JsonTypeConverter`
 - `PointTypeConverter`
 
 ## Registration
 
 ```php
-$typeRegistry->registerType('point', new PointTypeConverter());
-$typeRegistry->registerClassMapping(Point::class, 'point');
+$typeRegistry->registerType(Point::class, 'point', new PointTypeConverter());
 ```
 
 Once registered, entity properties can use the type name through `#[Property(type: 'point')]` or class mapping.

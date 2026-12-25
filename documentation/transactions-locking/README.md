@@ -28,7 +28,7 @@ The wrapper commits when the callback returns and rolls back when the callback t
 ## Manual Control
 
 - `beginTransaction()` starts a transaction.
-- `commit()` flushes and commits.
+- `commit()` commits the transaction. It does not flush, so call `flush()` first.
 - `rollback()` rolls back pending database work.
 
 Manual control is useful when a command needs to demonstrate intermediate failure states or lock behavior.
