@@ -10,7 +10,7 @@ Use this project when you want to see Articulate features in context. Each guide
 |------|-----------------------------------------------------------------------------------------------------------|
 | [`documentation/`](documentation/README.md) | Concept guides ordered from basic setup to advanced runtime behavior.                                     |
 | [`src/Features/`](src/Features) | Demo feature modules for catalog, customers, orders, tagging, analytics, imports, and optimistic locking.                     |
-| [`migrations/`](migrations) | MySQL/PostgreSQL schema migrations used by the examples. PostgreSQL has no migration for the `documents` table yet. |
+| [`migrations/`](migrations) | MySQL/PostgreSQL schema migrations used by the examples. For demo-purposes both versions being generated. |
 | [`GLOSSARY.md`](GLOSSARY.md) | Short definitions with links to the guide where each term is explained.                                   |
 | [`documentation/known-limitations/`](documentation/known-limitations/README.md) | Structured list of current library gaps and demo workarounds.                                             |
 
