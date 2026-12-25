@@ -33,10 +33,10 @@ final class Invoice
     #[Property(maxLength: 500, nullable: true)]
     public ?string $notes = null;
 
-    #[Property]
+    #[Property(defaultValue: '0')]
     public float $amount = 0.0;
 
-    #[Property(maxLength: 32)]
+    #[Property(maxLength: 32, defaultValue: 'draft')]
     public string $status = 'draft';
 
     #[Property]
